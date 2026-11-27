@@ -344,6 +344,13 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 		//exactly as it was
 	if (!m_conductor_type.isEmpty())
 		add("conductor_type", m_conductor_type);
+		//Only written when set, like the conductor type
+	if (!m_wire_length.isEmpty())
+		add("wire_length", m_wire_length);
+	if (!m_manufacturer.isEmpty())
+		add("manufacturer", m_manufacturer);
+	if (!m_manufacturer_reference.isEmpty())
+		add("manufacturer_reference", m_manufacturer_reference);
 	add("numsize", QString::number(text_size));
 	add("condsize", QString::number(cond_size));
 	add("displaytext", QString::number(m_show_text));
@@ -424,6 +431,9 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_wire_color         = e.attribute("conductor_color");
 	m_wire_section       = e.attribute("conductor_section");
 	m_conductor_type     = e.attribute("conductor_type");
+	m_wire_length        = e.attribute("wire_length");
+	m_manufacturer       = e.attribute("manufacturer");
+	m_manufacturer_reference = e.attribute("manufacturer_reference");
 	text_size            = e.attribute("numsize", QString::number(9)).toInt();
 	cond_size            = e.attribute("condsize", QString::number(1)).toDouble();
 	m_show_text          = e.attribute("displaytext", QString::number(1)).toInt();
@@ -477,6 +487,13 @@ void ConductorProperties::toSettings(QSettings &settings, const QString &prefix)
 	settings.setValue(prefix + "conductor_color", m_wire_color);
 	if (!m_conductor_type.isEmpty())
 		settings.setValue(prefix + "conductor_type", m_conductor_type);
+	if (!m_wire_length.isEmpty())
+		settings.setValue(prefix + "wire_length", m_wire_length);
+	if (!m_manufacturer.isEmpty())
+		settings.setValue(prefix + "manufacturer", m_manufacturer);
+	if (!m_manufacturer_reference.isEmpty())
+		settings.setValue(prefix + "manufacturer_reference",
+						  m_manufacturer_reference);
 	settings.setValue(prefix + "conductor_section", m_wire_section);
 	settings.setValue(prefix + "textsize", QString::number(text_size));
 	settings.setValue(prefix + "size", QString::number(cond_size));
@@ -532,6 +549,10 @@ void ConductorProperties::fromSettings(QSettings &settings, const QString &prefi
 	m_tension_protocol   = settings.value(prefix + "tension_protocol", "").toString();
 	m_wire_color         = settings.value(prefix + "conductor_color", "").toString();
 	m_conductor_type     = settings.value(prefix + "conductor_type", "").toString();
+	m_wire_length        = settings.value(prefix + "wire_length", "").toString();
+	m_manufacturer       = settings.value(prefix + "manufacturer", "").toString();
+	m_manufacturer_reference = settings.value(prefix + "manufacturer_reference",
+											  "").toString();
 	m_wire_section       = settings.value(prefix + "conductor_section", "").toString();
 	text_size            = settings.value(prefix + "textsize", "7").toInt();
 		// Saved with QString::number(cond_size): a decimal such as 1.4,
@@ -597,6 +618,9 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_wire_color         = cp.m_wire_color;
 		m_wire_section       = cp.m_wire_section;
 		m_conductor_type     = cp.m_conductor_type;
+		m_wire_length        = cp.m_wire_length;
+		m_manufacturer       = cp.m_manufacturer;
+		m_manufacturer_reference = cp.m_manufacturer_reference;
 		text_size            = cp.text_size;
 		cond_size            = cp.cond_size;
 		m_show_text          = cp.m_show_text;
@@ -812,6 +836,39 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 	}
 	if (equal)
 		m_conductor_type = s_value;
+	equal = true;
+
+		//Wire length
+	s_value = clist.first().m_wire_length;
+	for(ConductorProperties cp : clist)
+	{
+		if (cp.m_wire_length != s_value)
+			equal = false;
+	}
+	if (equal)
+		m_wire_length = s_value;
+	equal = true;
+
+		//Manufacturer
+	s_value = clist.first().m_manufacturer;
+	for(ConductorProperties cp : clist)
+	{
+		if (cp.m_manufacturer != s_value)
+			equal = false;
+	}
+	if (equal)
+		m_manufacturer = s_value;
+	equal = true;
+
+		//Manufacturer reference
+	s_value = clist.first().m_manufacturer_reference;
+	for(ConductorProperties cp : clist)
+	{
+		if (cp.m_manufacturer_reference != s_value)
+			equal = false;
+	}
+	if (equal)
+		m_manufacturer_reference = s_value;
 	equal = true;
 
 
@@ -1140,6 +1197,9 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.m_wire_color == m_wire_color && \
 		other.m_wire_section == m_wire_section && \
 		other.m_conductor_type == m_conductor_type && \
+		other.m_wire_length == m_wire_length && \
+		other.m_manufacturer == m_manufacturer && \
+		other.m_manufacturer_reference == m_manufacturer_reference && \
 		other.m_show_text == m_show_text &&\
 		other.text_size == text_size &&\
 		other.cond_size == cond_size &&\

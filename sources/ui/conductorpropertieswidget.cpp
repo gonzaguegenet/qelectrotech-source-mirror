@@ -105,6 +105,9 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_color_le         -> setText    (m_properties.m_wire_color);
 	ui->m_wire_section_le       -> setText    (m_properties.m_wire_section);
 	ui->m_conductor_type_le     -> setText    (m_properties.m_conductor_type);
+	ui->m_wire_length_le        -> setText    (m_properties.m_wire_length);
+	ui->m_manufacturer_le       -> setText    (m_properties.m_manufacturer);
+	ui->m_manufacturer_reference_le -> setText(m_properties.m_manufacturer_reference);
 	ui->m_text_size_sb          -> setValue   (m_properties.text_size);
 	ui->m_cond_size_sb          -> setValue   (m_properties.cond_size);
 	ui->m_show_text_cb          -> setChecked (m_properties.m_show_text);
@@ -140,9 +143,13 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_color_codes_tb->setDisabled(from_cable);
 	ui->m_wire_section_le->setDisabled(from_cable);
 	ui->m_conductor_type_le->setDisabled(from_cable);
+	ui->m_wire_length_le->setDisabled(from_cable);
+	ui->m_manufacturer_le->setDisabled(from_cable);
+	ui->m_manufacturer_reference_le->setDisabled(from_cable);
 	ui->m_wire_color_locked_info->setVisible(from_cable);
 	ui->m_wire_section_locked_info->setVisible(from_cable);
 	ui->m_conductor_type_locked_info->setVisible(from_cable);
+	ui->m_purchase_locked_info->setVisible(from_cable);
 	const QString why = from_cable
 			? (m_properties.m_cable.isEmpty()
 			   ? tr("This wire is a core of a cable: section, colour and type come from the cable.")
@@ -152,6 +159,13 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_color_locked_info->setToolTip(why);
 	ui->m_wire_section_locked_info->setToolTip(why);
 	ui->m_conductor_type_locked_info->setToolTip(why);
+		//Length and part number: a core is bought as its cable
+	ui->m_purchase_locked_info->setToolTip(from_cable
+			? (m_properties.m_cable.isEmpty()
+			   ? tr("This wire is a core of a cable: its length and part number are the cable's.")
+			   : tr("This wire is core of cable %1: its length and part number are the cable's.")
+					 .arg(m_properties.m_cable))
+			: QString());
 }
 
 /**
@@ -195,6 +209,9 @@ ConductorProperties ConductorPropertiesWidget::properties() const
 	properties_.m_wire_color            = ui -> m_wire_color_le->text();
 	properties_.m_wire_section          = ui -> m_wire_section_le->text();
 	properties_.m_conductor_type        = ui -> m_conductor_type_le->text();
+	properties_.m_wire_length           = ui -> m_wire_length_le->text();
+	properties_.m_manufacturer          = ui -> m_manufacturer_le->text();
+	properties_.m_manufacturer_reference = ui -> m_manufacturer_reference_le->text();
 	properties_.text_size               = ui -> m_text_size_sb -> value();
 	properties_.cond_size               = ui -> m_cond_size_sb -> value();
 	properties_.m_show_text             = ui -> m_show_text_cb -> isChecked();
@@ -343,6 +360,9 @@ void ConductorPropertiesWidget::setMixedTextFields(
 		{WireColor,       ui->m_wire_color_le},
 		{WireSection,     ui->m_wire_section_le},
 		{WireType,        ui->m_conductor_type_le},
+		{WireLength,      ui->m_wire_length_le},
+		{Manufacturer,    ui->m_manufacturer_le},
+		{ManufacturerReference, ui->m_manufacturer_reference_le},
 		{Cable,           ui->m_cable_le},
 		{Bus,             ui->m_bus_le}};
 

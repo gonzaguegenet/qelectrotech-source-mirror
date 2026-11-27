@@ -108,6 +108,16 @@ class ConductorProperties
 			/// H07V-K ...), free text, empty when none is set
 		QString m_conductor_type;
 
+			/// The approximate length of the wire (0.5 m ...), free text,
+			/// empty when none is set: what the parts list adds up to
+			/// know how much of each wire to buy
+		QString m_wire_length;
+			/// Who makes the wire and the number it is ordered by -- the
+			/// same two fields a cable has, under the same names, so the
+			/// parts list can count a wire like a cable. Not drawn
+		QString m_manufacturer;
+		QString m_manufacturer_reference;
+
 			/// The cable of the project this conductor is a core of, null
 			/// when it belongs to no cable. The text shown in m_cable is
 			/// generated from the cable and never typed in: this reference

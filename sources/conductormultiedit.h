@@ -217,13 +217,15 @@ namespace ConductorMultiEdit
 		/// agree on one, the panel shows it blank.
 	enum TextField {
 		Text, Formula, Function, TensionProtocol,
-		WireColor, WireSection, WireType, Cable, Bus
+		WireColor, WireSection, WireType, WireLength,
+		Manufacturer, ManufacturerReference, Cable, Bus
 	};
 
 	inline QList<TextField> textFields()
 	{
 		return {Text, Formula, Function, TensionProtocol,
-			WireColor, WireSection, WireType, Cable, Bus};
+			WireColor, WireSection, WireType, WireLength,
+			Manufacturer, ManufacturerReference, Cable, Bus};
 	}
 
 	inline QString &textField(ConductorProperties &p, TextField field)
@@ -237,6 +239,9 @@ namespace ConductorMultiEdit
 			case WireColor:       return p.m_wire_color;
 			case WireSection:     return p.m_wire_section;
 			case WireType:        return p.m_conductor_type;
+			case WireLength:      return p.m_wire_length;
+			case Manufacturer:    return p.m_manufacturer;
+			case ManufacturerReference: return p.m_manufacturer_reference;
 			case Cable:           return p.m_cable;
 			case Bus:             break;
 		}
