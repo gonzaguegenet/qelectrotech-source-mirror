@@ -1032,6 +1032,9 @@ void ConductorProperties::applyChanges(const ConductorProperties &before,
 	take(m_wire_color,           before.m_wire_color,           after.m_wire_color);
 	take(m_wire_section,         before.m_wire_section,         after.m_wire_section);
 	take(m_conductor_type,       before.m_conductor_type,       after.m_conductor_type);
+	take(m_wire_length,          before.m_wire_length,          after.m_wire_length);
+	take(m_manufacturer,         before.m_manufacturer,         after.m_manufacturer);
+	take(m_manufacturer_reference, before.m_manufacturer_reference, after.m_manufacturer_reference);
 	take(m_show_text,            before.m_show_text,            after.m_show_text);
 	take(text_size,              before.text_size,              after.text_size);
 	take(cond_size,              before.cond_size,              after.cond_size);
