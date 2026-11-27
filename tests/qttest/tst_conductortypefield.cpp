@@ -62,6 +62,20 @@ class tst_conductortypefield : public QObject
 			QCOMPARE(read_back.m_wire_section, QStringLiteral("1.5"));
 		}
 
+		void anEditOfSeveralWiresAppliesIt()
+		{
+			//The Selection properties panel applies only what the user
+			//changed: the type has to be one of those fields
+			ConductorProperties before;
+			ConductorProperties after = before;
+			after.m_conductor_type = QStringLiteral("H07V-K");
+			ConductorProperties wire;
+			wire.m_wire_section = QStringLiteral("2.5");
+			wire.applyChanges(before, after);
+			QCOMPARE(wire.m_conductor_type, QStringLiteral("H07V-K"));
+			QCOMPARE(wire.m_wire_section, QStringLiteral("2.5"));
+		}
+
 		void theChoiceIsInTheDynamicTextFieldList()
 		{
 			//The element editor offers the conductor information in its
