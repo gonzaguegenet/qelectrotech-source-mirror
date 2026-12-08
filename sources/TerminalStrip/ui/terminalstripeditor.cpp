@@ -542,6 +542,8 @@ void TerminalStripEditor::selectionChanged()
 {
 	if (!m_model) {
 		ui->m_auto_ordering_pb  ->setDisabled(true);
+		ui->m_move_up_pb        ->setDisabled(true);
+		ui->m_move_down_pb      ->setDisabled(true);
 		ui->m_group_terminals_pb->setDisabled(true);
 		ui->m_ungroup_pb        ->setDisabled(true);
 		ui->m_level_sb          ->setDisabled(true);
@@ -562,6 +564,9 @@ void TerminalStripEditor::selectionChanged()
 	ui->m_add_spare_pb    ->setEnabled(true);
 
 	const auto index_list = ui->m_table_widget->selectionModel()->selectedIndexes();
+
+	ui->m_move_up_pb  ->setEnabled(!index_list.isEmpty());
+	ui->m_move_down_pb->setEnabled(!index_list.isEmpty());
 
 	if (index_list.isEmpty()) {
 		ui->m_type_cb     ->setDisabled(true);
@@ -1024,6 +1029,64 @@ void TerminalStripEditor::on_m_auto_ordering_pb_clicked()
 {
 	if (m_project && m_current_strip) {
 		m_project->undoStack()->push(new SortTerminalStripCommand(m_current_strip));
+	}
+}
+
+void TerminalStripEditor::on_m_move_up_pb_clicked()
+{
+	moveSelectedTerminals(true);
+}
+
+void TerminalStripEditor::on_m_move_down_pb_clicked()
+{
+	moveSelectedTerminals(false);
+}
+
+/**
+ * @brief TerminalStripEditor::moveSelectedTerminals
+ * Move the terminals of the selection one place up or down on the strip,
+ * by hand, and keep them selected: another click moves them on.
+ * @param up : towards the first position, else towards the last
+ */
+void TerminalStripEditor::moveSelectedTerminals(bool up)
+{
+	if (!m_model || !m_current_strip || !m_project) {
+		return;
+	}
+	const auto mrtd_vector = m_model->modelRealTerminalDataForIndex(
+		ui->m_table_widget->selectionModel()->selectedIndexes());
+	QVector<QSharedPointer<PhysicalTerminal>> moved;
+	for (const auto &mrtd : mrtd_vector)
+	{
+		const auto real_t = mrtd.real_terminal.toStrongRef();
+		const auto physical = real_t ? real_t->physicalTerminal() : nullptr;
+		if (physical && !moved.contains(physical)) {
+			moved.append(physical);
+		}
+	}
+	if (moved.isEmpty()) {
+		return;
+	}
+
+	auto *command = new MoveTerminalsCommand(m_current_strip, moved, up);
+	if (!command->changesOrder()) {
+		delete command;
+		return;
+	}
+	m_project->undoStack()->push(command);
+
+		//The table is rebuilt: select again the rows of what was moved
+	auto *selection = ui->m_table_widget->selectionModel();
+	selection->clearSelection();
+	for (int row = 0 ; row < m_model->rowCount() ; ++row)
+	{
+		const auto index = m_model->index(row, 0);
+		const auto real_t = m_model->modelRealTerminalDataForIndex(index)
+								.real_terminal.toStrongRef();
+		if (real_t && moved.contains(real_t->physicalTerminal())) {
+			selection->select(index, QItemSelectionModel::Select
+										 | QItemSelectionModel::Rows);
+		}
 	}
 }
 

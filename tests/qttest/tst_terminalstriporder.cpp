@@ -112,6 +112,8 @@ private slots:
 	void sortFollowsMovedElements();
 	void labelOrderFollowsTheLabel();
 	void sortByLabelWhenAsked();
+	void aTerminalMovesOnePlaceByHand();
+	void moveAtTheEndChangesNothing();
 };
 
 void tst_terminalstriporder::init()
@@ -304,6 +306,52 @@ void tst_terminalstriporder::sortByLabelWhenAsked()
 				 QStringLiteral("{4861e268-d344-413e-a86f-034ea5ada16c}"),
 				 QStringLiteral("{891b70f2-2822-41c3-9f94-28efb448b5c4}"),
 			 }));
+}
+
+/**
+	Moved by hand, one place up or down: the order of the drawing or of
+	the labels is not always the order on the rail. Undo puts it back.
+*/
+void tst_terminalstriporder::aTerminalMovesOnePlaceByHand()
+{
+	auto *strip_ = strip();
+	QVERIFY(strip_);
+	const QStringList before = physicalOrder();
+	QCOMPARE(before.size(), 2);
+	const auto order = strip_->physicalTerminal();
+	const auto last = order.last();
+
+	MoveTerminalsCommand up_(strip_, {last}, true);
+	QVERIFY(up_.changesOrder());
+	up_.redo();
+	QCOMPARE(physicalOrder(), QStringList({before.at(1), before.at(0)}));
+	up_.undo();
+	QCOMPARE(physicalOrder(), before);
+
+	MoveTerminalsCommand down_(strip_, {order.first()}, false);
+	QVERIFY(down_.changesOrder());
+	down_.redo();
+	QCOMPARE(physicalOrder(), QStringList({before.at(1), before.at(0)}));
+	down_.undo();
+	QCOMPARE(physicalOrder(), before);
+}
+
+/**
+	A terminal already at the end it is moved to stays there, and so does
+	a block of terminals which fills the strip: nothing to undo.
+*/
+void tst_terminalstriporder::moveAtTheEndChangesNothing()
+{
+	auto *strip_ = strip();
+	QVERIFY(strip_);
+	const auto order = strip_->physicalTerminal();
+	QCOMPARE(order.size(), 2);
+
+	QVERIFY(!MoveTerminalsCommand(strip_, {order.first()}, true).changesOrder());
+	QVERIFY(!MoveTerminalsCommand(strip_, {order.last()}, false).changesOrder());
+	QVERIFY(!MoveTerminalsCommand(strip_, order, true).changesOrder());
+	QVERIFY(!MoveTerminalsCommand(strip_, order, false).changesOrder());
+	QCOMPARE(MoveTerminalsCommand::movedOrder(order, {}, true), order);
 }
 
 int main(int argc, char **argv)

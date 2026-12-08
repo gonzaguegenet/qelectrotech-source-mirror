@@ -81,6 +81,8 @@ class TerminalStripEditor : public QWidget
 
 	private slots:
 		void on_m_auto_ordering_pb_clicked();
+		void on_m_move_up_pb_clicked();
+		void on_m_move_down_pb_clicked();
 		void on_m_group_terminals_pb_clicked();
 		void on_m_ungroup_pb_clicked();
 		void on_m_level_sb_valueChanged(int arg1);
@@ -96,6 +98,8 @@ class TerminalStripEditor : public QWidget
 		void on_m_add_spare_pb_clicked();
 
 	private:
+		void moveSelectedTerminals(bool up);
+
 		Ui::TerminalStripEditor *ui;
         QPointer<QETProject> m_project;
 			//The project whose cables this editor follows, which is not

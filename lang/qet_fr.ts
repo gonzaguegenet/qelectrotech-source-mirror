@@ -22458,6 +22458,16 @@ Que désirez vous faire ?</translation>
 <context>
     <name>QObject</name>
     <message>
+        <location filename="../sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp" line="200"/>
+        <source>Move terminals up in %1</source>
+        <translation>Monter des bornes dans %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp" line="201"/>
+        <source>Move terminals down in %1</source>
+        <translation>Descendre des bornes dans %1</translation>
+    </message>
+    <message>
         <location filename="../sources/elementtextpattern.cpp" line="434"/>
         <source>Apply text format</source>
         <translation>Appliquer le style de texte</translation>
@@ -30744,6 +30754,16 @@ Les autres champs ne sont pas utilisés.</translation>
 </context>
 <context>
     <name>TerminalStripEditor</name>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="310"/>
+        <source>Move the selected terminals one place up</source>
+        <translation>Monter les bornes sélectionnées d&apos;une place</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="320"/>
+        <source>Move the selected terminals one place down</source>
+        <translation>Descendre les bornes sélectionnées d&apos;une place</translation>
+    </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="24"/>
         <source>Disposition</source>

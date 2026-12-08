@@ -182,3 +182,61 @@ bool SortTerminalStripCommand::labelOrderLessThan(
 	return planOrderLessThan(a_, b_);
 }
 
+
+MoveTerminalsCommand::MoveTerminalsCommand(
+	TerminalStrip *strip,
+	const QVector<QSharedPointer<PhysicalTerminal>> &moved,
+	bool up,
+	QUndoCommand *parent) :
+	QUndoCommand(parent),
+	m_strip(strip)
+{
+	setText(up ? QObject::tr("Move terminals up in %1").arg(m_strip->name())
+			   : QObject::tr("Move terminals down in %1").arg(m_strip->name()));
+	m_old_order = m_strip->physicalTerminal();
+	m_new_order = movedOrder(m_old_order, moved, up);
+}
+
+void MoveTerminalsCommand::undo()
+{
+	if (m_strip) {
+		m_strip->setOrderTo(m_old_order);
+	}
+}
+
+void MoveTerminalsCommand::redo()
+{
+	if (m_strip) {
+		m_strip->setOrderTo(m_new_order);
+	}
+}
+
+QVector<QSharedPointer<PhysicalTerminal>> MoveTerminalsCommand::movedOrder(
+	QVector<QSharedPointer<PhysicalTerminal>> order,
+	const QVector<QSharedPointer<PhysicalTerminal>> &moved,
+	bool up)
+{
+	const auto isMoved = [&moved](const QSharedPointer<PhysicalTerminal> &t) {
+		return moved.contains(t);
+	};
+	if (up)
+	{
+			//From the top: a moved terminal steps over the one before it,
+			//unless that one moves too (a block keeps its order) or it is
+			//already the first
+		for (int i = 1 ; i < order.size() ; ++i) {
+			if (isMoved(order.at(i)) && !isMoved(order.at(i - 1))) {
+				order.swapItemsAt(i - 1, i);
+			}
+		}
+	}
+	else
+	{
+		for (int i = order.size() - 2 ; i >= 0 ; --i) {
+			if (isMoved(order.at(i)) && !isMoved(order.at(i + 1))) {
+				order.swapItemsAt(i, i + 1);
+			}
+		}
+	}
+	return order;
+}

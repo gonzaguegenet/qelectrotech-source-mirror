@@ -92,4 +92,46 @@ class SortTerminalStripCommand : public QUndoCommand
 		QHash<TerminalStrip *, QList<TerminalStrip::DrawingBridge>> m_bridges_after;
 };
 
+/**
+ * @brief The MoveTerminalsCommand class
+ * An undo command which moves some terminals of a strip one place up or
+ * down, by hand: the order the drawing or the labels give is not always
+ * the order on the rail (a terminal added afterwards, an earth terminal
+ * put where the wires come in...).
+ */
+class MoveTerminalsCommand : public QUndoCommand
+{
+	public:
+		MoveTerminalsCommand(TerminalStrip *strip,
+							 const QVector<QSharedPointer<PhysicalTerminal>> &moved,
+							 bool up,
+							 QUndoCommand *parent = nullptr);
+
+		void undo() override;
+		void redo() override;
+			///Whether the move changes anything: the terminals asked for
+			///already stand at the end they are moved to
+		bool changesOrder() const { return m_old_order != m_new_order; }
+
+		/**
+		 * @brief movedOrder
+		 * @param order : the order of the strip
+		 * @param moved : the terminals to move
+		 * @param up : one place up (towards the first position), else down
+		 * @return @p order with every terminal of @p moved one place up
+		 * or down. Moved terminals which stand next to each other move as
+		 * a block, in their own order; a block already at the end it is
+		 * moved to stays there, and so does what follows it.
+		 */
+		static QVector<QSharedPointer<PhysicalTerminal>> movedOrder(
+			QVector<QSharedPointer<PhysicalTerminal>> order,
+			const QVector<QSharedPointer<PhysicalTerminal>> &moved,
+			bool up);
+
+	private:
+		QPointer<TerminalStrip> m_strip;
+		QVector<QSharedPointer<PhysicalTerminal>> m_old_order,
+												  m_new_order;
+};
+
 #endif // SORTTERMINALSTRIPCOMMAND_H

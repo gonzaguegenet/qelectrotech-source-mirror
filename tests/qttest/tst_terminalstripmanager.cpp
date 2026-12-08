@@ -28,13 +28,18 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/ui/freeterminaleditor.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
 #include "TerminalStrip/ui/terminalstriptreedockwidget.h"
 
 #include <QDialogButtonBox>
 #include <QHeaderView>
+#include <QPushButton>
+#include <QUndoStack>
 #include <QStackedWidget>
 #include <QTableView>
 #include <QToolBar>
@@ -49,6 +54,16 @@ class tst_terminalstripmanager : public QObject
 		Diagram *m_diagram = nullptr;
 		TerminalStripEditorWindow *m_window = nullptr;
 		QTreeWidget *m_tree = nullptr;
+		TerminalStrip *m_strip = nullptr;
+
+		QStringList stripLabels() const
+		{
+			QStringList labels;
+			for (const auto &physical : m_strip->physicalTerminal())
+				for (const auto &real : physical->realTerminals())
+					labels << real->label();
+			return labels;
+		}
 
 		Element *place(const QString &label, const QPointF &pos)
 		{
@@ -111,6 +126,10 @@ class tst_terminalstripmanager : public QObject
 											QStringLiteral("X2"), m_diagram->project());
 			m_diagram->project()->addTerminalStrip(strip);
 			QVERIFY(strip->addTerminal(static_cast<TerminalElement *>(strip_terminal)));
+			Element *second_terminal = place(QStringLiteral("X2:2"), QPointF(220, 100));
+			QVERIFY(second_terminal);
+			QVERIFY(strip->addTerminal(static_cast<TerminalElement *>(second_terminal)));
+			m_strip = strip;
 
 			m_window = TerminalStripEditorWindow::instance(m_diagram->project(), nullptr);
 			QVERIFY(m_window);
@@ -184,6 +203,38 @@ class tst_terminalstripmanager : public QObject
 			dock->collapseAll();
 			QVERIFY(!find(QStringLiteral("X2"))->isExpanded());
 			QVERIFY(m_tree->topLevelItem(0)->isExpanded());
+		}
+
+		void moveButtonsMoveTheSelectedTerminal()
+		{
+			m_tree->setCurrentItem(find(QStringLiteral("X2")));
+			auto *editor = m_window->findChild<TerminalStripEditor *>();
+			QVERIFY(editor);
+			auto *table = editor->findChild<QTableView *>(QStringLiteral("m_table_widget"));
+			auto *up = editor->findChild<QPushButton *>(QStringLiteral("m_move_up_pb"));
+			auto *down = editor->findChild<QPushButton *>(QStringLiteral("m_move_down_pb"));
+			QVERIFY(table && up && down);
+			QCOMPARE(stripLabels(), QStringList({QStringLiteral("X2:1"), QStringLiteral("X2:2")}));
+
+			table->clearSelection();
+			QVERIFY(!up->isEnabled());
+			table->selectRow(1);
+			QVERIFY(up->isEnabled() && down->isEnabled());
+			up->click();
+			QCOMPARE(stripLabels(), QStringList({QStringLiteral("X2:2"), QStringLiteral("X2:1")}));
+				//Still selected: another click moves it on, here nowhere
+			const auto rows = table->selectionModel()->selectedRows();
+			QCOMPARE(rows.size(), 1);
+			QCOMPARE(rows.first().row(), 0);
+			up->click();
+			QCOMPARE(stripLabels(), QStringList({QStringLiteral("X2:2"), QStringLiteral("X2:1")}));
+			down->click();
+			QCOMPARE(stripLabels(), QStringList({QStringLiteral("X2:1"), QStringLiteral("X2:2")}));
+				//One undo for one move
+			m_diagram->project()->undoStack()->undo();
+			QCOMPARE(stripLabels(), QStringList({QStringLiteral("X2:2"), QStringLiteral("X2:1")}));
+			m_diagram->project()->undoStack()->undo();
+			QCOMPARE(stripLabels(), QStringList({QStringLiteral("X2:1"), QStringLiteral("X2:2")}));
 		}
 
 		void okClosesTheWindow()
