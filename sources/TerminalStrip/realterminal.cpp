@@ -150,6 +150,16 @@ namespace
 
 		const QString name = terminal->name();
 		QString label = element->actualLabel();
+			//A contact linked to its coil (a slave) has no label of its
+			//own: the drawing writes the label of its master on it, and so
+			//does the strip, "K1:13" rather than "13"
+		if (label.isEmpty() && (element->linkType() & Element::Slave))
+		{
+			const auto masters = element->linkedElements();
+			if (!masters.isEmpty() && masters.first()) {
+				label = masters.first()->actualLabel();
+			}
+		}
 		if (label.isEmpty()) {
 			return name;
 		}

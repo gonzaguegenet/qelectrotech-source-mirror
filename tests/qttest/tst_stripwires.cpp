@@ -148,6 +148,7 @@ private slots:
 	void theWiresUnderTheStripGoDown();
 	void aWireSaysItsNumber();
 	void theDefinitionIsShownUnlessTurnedOff();
+	void aWireToALinkedContactNamesItsCoil();
 };
 
 void tst_stripwires::initTestCase()
@@ -616,6 +617,72 @@ void tst_stripwires::theDefinitionIsShownUnlessTurnedOff()
 	QVERIFY(!QetSettings::stripWireDefinitionShown());
 	QetSettings::setStripWireDefinitionShown(true);
 	QVERIFY(QetSettings::stripWireDefinitionShown());
+}
+
+/**
+ * A contact linked to its coil (a slave) has no label of its own: the
+ * drawing shows the label of the coil on it, and the strip names the end
+ * of a wire on it the same way, "K1:13" rather than "13".
+ */
+void tst_stripwires::aWireToALinkedContactNamesItsCoil()
+{
+	Element *slave = nullptr;
+	for (Diagram *diagram : m_project->diagrams()) {
+		for (QGraphicsItem *item : diagram->items()) {
+			auto *element = dynamic_cast<Element *>(item);
+			if (!element) continue;
+			if ((element->linkType() & Element::Slave)
+				&& !element->linkedElements().isEmpty()
+				&& element->actualLabel().isEmpty()
+				&& !element->linkedElements().first()->actualLabel().isEmpty())
+			{
+				for (Terminal *t : element->terminals()) {
+					if (t->conductors().isEmpty()) {
+						slave = element;
+						break;
+					}
+				}
+			}
+			if (slave) break;
+		}
+		if (slave) break;
+	}
+	if (!slave) {
+		QSKIP("no linked contact with a free terminal in the fixture");
+	}
+	Terminal *contact = nullptr;
+	for (Terminal *t : slave->terminals()) {
+		if (t->conductors().isEmpty()) {
+			contact = t;
+			break;
+		}
+	}
+	QVERIFY(contact);
+
+	const auto real = terminalOf(QStringLiteral("4861e268"));
+	QVERIFY(real);
+	Terminal *strip_end = nullptr;
+	for (Terminal *t : real->element()->terminals()) {
+		strip_end = t;
+		break;
+	}
+	QVERIFY(strip_end);
+
+	auto *wire = new Conductor(strip_end, contact);
+	slave->diagram()->addItem(wire);
+
+	const QString coil = slave->linkedElements().first()->actualLabel();
+	const QString expected = contact->name().isEmpty()
+		? coil : coil + QLatin1Char(':') + contact->name();
+	bool found = false;
+	for (const auto &w : real->sidedWires()) {
+		if (w.target == expected) {
+			found = true;
+		}
+		QVERIFY2(w.target != contact->name() || contact->name().isEmpty(),
+				 qPrintable(QStringLiteral("named by its pin only: %1").arg(w.target)));
+	}
+	QVERIFY2(found, qPrintable(QStringLiteral("no wire to %1").arg(expected)));
 }
 
 QET_APP_TEST_MAIN(tst_stripwires)
