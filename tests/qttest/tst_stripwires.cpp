@@ -146,6 +146,7 @@ private slots:
 	void aWireLeavesAboveUnlessItsPointIsOuter();
 	void aWireOnAnOuterPointLeavesUnder();
 	void theWiresUnderTheStripGoDown();
+	void aWireSaysItsNumber();
 };
 
 void tst_stripwires::initTestCase()
@@ -576,6 +577,30 @@ void tst_stripwires::theWiresUnderTheStripGoDown()
 						.arg(lowest).arg(bottom)));
 		//The stroke leaves from the bottom edge of the strip
 	QVERIFY(qGray(image.pixel(30, int(strip_bottom) + 2)) < 200);
+}
+
+/**
+ * The number written on a wire is what the wire is marked with: the
+ * strip says it with the rest of what it knows about the wire.
+ */
+void tst_stripwires::aWireSaysItsNumber()
+{
+	Conductor *conductor = wireBetween(QStringLiteral("4861e268"),
+					   QStringLiteral("de9ccb25"));
+	QVERIFY(conductor);
+		//The number the wire carries, whatever the fixture numbered it
+	const QString number = conductor->properties().text.trimmed();
+	QVERIFY(!number.isEmpty());
+
+	const auto wired = terminalOf(QStringLiteral("4861e268"));
+	QVERIFY(wired);
+	const auto sided = wired->sidedWires();
+	QCOMPARE(sided.size(), 1);
+	QCOMPARE(sided.first().number, number);
+	TerminalStripDrawer::TrueRealTerminal adapted(wired);
+	QCOMPARE(adapted.wires().first().number, number);
+		//What the wire is made of is left as it is
+	QCOMPARE(adapted.wires().first().definition, wired->wires().first().second);
 }
 
 QET_APP_TEST_MAIN(tst_stripwires)

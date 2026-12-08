@@ -813,6 +813,7 @@ QVector<RealTerminal::SidedWire> RealTerminal::sidedWires() const
 		Terminal *far_end = attached == conductor->terminal1
 			? conductor->terminal2 : conductor->terminal1;
 		const bool below = attached->terminalType() == TerminalData::Outer;
+		const QString number = conductor->properties().text.trimmed();
 
 			//A wire ending on a junction goes on through it and is named
 			//by the chain it runs in: one stub per way it continues, the
@@ -827,7 +828,7 @@ QVector<RealTerminal::SidedWire> RealTerminal::sidedWires() const
 			const QStringList chain = junctionChainLabels(far_end);
 			if (chain.isEmpty())
 			{
-				result.append({QString(), definitionOf(conductor), below});
+				result.append({QString(), definitionOf(conductor), below, number});
 			}
 			else
 			{
@@ -838,12 +839,12 @@ QVector<RealTerminal::SidedWire> RealTerminal::sidedWires() const
 				const QStringList definition = definitionOf(conductor);
 				for (const QString &connection : chain)
 				{
-					result.append({connection, definition, below});
+					result.append({connection, definition, below, number});
 				}
 			}
 			continue;
 		}
-		result.append({endDesignation(far_end), definitionOf(conductor), below});
+		result.append({endDesignation(far_end), definitionOf(conductor), below, number});
 	}
 	return result;
 }

@@ -246,7 +246,7 @@ namespace TerminalStripDrawer
 			return result;
 		}
 		for (const auto &entry : m_real->sidedWires()) {
-			result.append({entry.target, entry.definition, entry.below});
+			result.append({entry.target, entry.definition, entry.below, entry.number});
 		}
 		return result;
 	}

@@ -1176,6 +1176,11 @@ QVector<Helpers::WireCell> wireCells(const AbstractTerminalStripInterface &strip
 						cell.below = below;
 						cell.target = side.at(w).target;
 						cell.definition = side.at(w).definition;
+							//The number of the wire comes first: it is
+							//what the wire is marked with
+						if (!side.at(w).number.isEmpty()) {
+							cell.definition.prepend(side.at(w).number);
+						}
 						cells.append(cell);
 					}
 				}

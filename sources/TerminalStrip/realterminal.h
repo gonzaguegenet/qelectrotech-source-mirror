@@ -108,6 +108,8 @@ class RealTerminal
 			QString target;
 			QStringList definition;
 			bool below{false};
+				///The number written on the wire ("100"), empty if none
+			QString number;
 		};
 		QVector<SidedWire> sidedWires() const;
 			///The same for one terminal @p pin of any symbol: the wires

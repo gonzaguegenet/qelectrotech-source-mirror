@@ -700,6 +700,11 @@ struct BridgePoint
 						cell_.below = below;
 						cell_.target = side.at(i).target;
 						cell_.definition = side.at(i).definition;
+							//The number of the wire comes first: it is
+							//what the wire is marked with
+						if (!side.at(i).number.isEmpty()) {
+							cell_.definition.prepend(side.at(i).number);
+						}
 						cells.append(cell_);
 					}
 				}
