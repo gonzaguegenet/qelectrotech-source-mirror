@@ -147,6 +147,7 @@ private slots:
 	void aWireOnAnOuterPointLeavesUnder();
 	void theWiresUnderTheStripGoDown();
 	void aWireSaysItsNumber();
+	void theDefinitionIsShownUnlessTurnedOff();
 };
 
 void tst_stripwires::initTestCase()
@@ -601,6 +602,20 @@ void tst_stripwires::aWireSaysItsNumber()
 	QCOMPARE(adapted.wires().first().number, number);
 		//What the wire is made of is left as it is
 	QCOMPARE(adapted.wires().first().definition, wired->wires().first().second);
+}
+
+/**
+ * What a wire is made of is written on it unless the user turned it off
+ * (it is then left to the bill of materials): on by default, so that a
+ * plan drawn before the setting existed looks the same, and kept.
+ */
+void tst_stripwires::theDefinitionIsShownUnlessTurnedOff()
+{
+	QVERIFY(QetSettings::stripWireDefinitionShown());
+	QetSettings::setStripWireDefinitionShown(false);
+	QVERIFY(!QetSettings::stripWireDefinitionShown());
+	QetSettings::setStripWireDefinitionShown(true);
+	QVERIFY(QetSettings::stripWireDefinitionShown());
 }
 
 QET_APP_TEST_MAIN(tst_stripwires)

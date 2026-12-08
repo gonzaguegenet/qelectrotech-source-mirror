@@ -207,6 +207,8 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_terminal_conductor_color->setChecked(Terminal::takesConductorColor());
 	ui->m_outline_light_wires_cb->setChecked(Conductor::outlinesLightWires());
 	ui->m_strip_wires->setChecked(QetSettings::stripWiresShown());
+	ui->m_strip_wire_definition->setChecked(
+		QetSettings::stripWireDefinitionShown());
 	ui->m_strip_cable_core_targets->setChecked(
 		QetSettings::stripCableCoreTargetsShown());
 	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
@@ -551,9 +553,12 @@ void GeneralConfigurationPage::applyConf()
 				diagram->update();
 	}
 	const bool core_targets = ui->m_strip_cable_core_targets->isChecked();
+	const bool wire_definition = ui->m_strip_wire_definition->isChecked();
 	if (ui->m_strip_wires->isChecked() != QetSettings::stripWiresShown()
+		|| wire_definition != QetSettings::stripWireDefinitionShown()
 		|| core_targets != QetSettings::stripCableCoreTargetsShown()) {
 		QetSettings::setStripWiresShown(ui->m_strip_wires->isChecked());
+		QetSettings::setStripWireDefinitionShown(wire_definition);
 		QetSettings::setStripCableCoreTargetsShown(core_targets);
 		for (QETProject *project : QETApp::registeredProjects())
 			for (Diagram *diagram : project->builtFolios())

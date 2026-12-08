@@ -126,6 +126,13 @@ namespace QetSettings
 	*/
 	bool stripWiresShown();
 	void setStripWiresShown(bool shown);
+		/**
+			Whether the wires drawn on a terminal strip say what they are
+			made of (type, colour, section) next to their number. On by
+			default: the plans drawn before it existed look the same.
+		*/
+	bool stripWireDefinitionShown();
+	void setStripWireDefinitionShown(bool shown);
 	bool stripCableCoreTargetsShown();
 	void setStripCableCoreTargetsShown(bool shown);
 

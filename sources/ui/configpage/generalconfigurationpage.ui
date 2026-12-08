@@ -244,6 +244,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_wire_definition">
+            <property name="toolTip">
+             <string>Unchecked, a wire drawn on a terminal strip only says its number and where it lands: what it is made of is left to the bill of materials.</string>
+            </property>
+            <property name="text">
+             <string>Write what the wires of a terminal strip are made of (type, colour, section)</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_strip_cable_core_targets">
             <property name="text">
              <string>Show the destination terminal of each cable core in terminal strip plans</string>
@@ -2457,6 +2467,7 @@
   <tabstop>m_selection_frame_radius_sb</tabstop>
   <tabstop>m_terminal_conductor_color</tabstop>
   <tabstop>m_strip_wires</tabstop>
+  <tabstop>m_strip_wire_definition</tabstop>
   <tabstop>m_strip_cable_core_targets</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>

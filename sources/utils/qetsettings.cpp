@@ -428,6 +428,22 @@ namespace QetSettings
 		settings.setValue("terminalstrip/wires_shown", shown);
 	}
 
+	/**
+	* @brief stripWireDefinitionShown
+	* @return whether the wires drawn on a terminal strip say what they
+	* are made of (type, colour, section), on unless the user turned it off
+	*/
+	bool stripWireDefinitionShown()
+	{
+		return QSettings().value("terminalstrip/wire_definition_shown", true)
+			.toBool();
+	}
+
+	void setStripWireDefinitionShown(bool shown)
+	{
+		QSettings().setValue("terminalstrip/wire_definition_shown", shown);
+	}
+
 	bool stripCableCoreTargetsShown()
 	{
 		return QSettings().value("terminalstrip/cable_core_targets_shown", false)

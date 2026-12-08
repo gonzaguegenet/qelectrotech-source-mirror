@@ -10376,6 +10376,16 @@ Vous pouvez spécifier ici la valeur par défaut de ce champ pour les éléments
         <translation>Dessiner les fils d&apos;un bornier au-dessus de lui, comme ses câbles en dessous</translation>
     </message>
     <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="247"/>
+        <source>Write what the wires of a terminal strip are made of (type, colour, section)</source>
+        <translation>Écrire la définition des fils d&apos;un bornier (type, couleur, section)</translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="244"/>
+        <source>Unchecked, a wire drawn on a terminal strip only says its number and where it lands: what it is made of is left to the bill of materials.</source>
+        <translation>Décoché, un fil dessiné sur un plan de bornier n&apos;indique que son numéro et sa destination : sa définition est laissée à la nomenclature.</translation>
+    </message>
+    <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="874"/>
         <source>Used when the automatic assignment makes a terminal strip and by &quot;Automatic position&quot; in the terminal manager. Unchecked: the way the plan is drawn, folio by folio then left to right, which keeps N and PE where they are drawn. Checked: by label, X1:2 before X1:10. A strip already made keeps its order until it is sorted again.</source>
         <translation>Utilisé quand l&apos;affectation automatique crée un bornier et par « Position automatique » dans le gestionnaire de borniers. Décoché : dans l&apos;ordre du plan, folio par folio puis de gauche à droite, ce qui garde N et PE là où ils sont dessinés. Coché : par label, X1:2 avant X1:10. Un bornier déjà créé garde son ordre jusqu&apos;à ce qu&apos;il soit trié à nouveau.</translation>
