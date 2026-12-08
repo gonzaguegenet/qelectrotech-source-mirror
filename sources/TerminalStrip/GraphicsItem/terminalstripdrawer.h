@@ -141,6 +141,9 @@ namespace TerminalStripDrawer
 			{
 				QString target;
 				QStringList definition;
+					//Drawn under the strip instead of above it: the
+					//wire hangs on an outer connection point
+				bool below{false};
 			};
 			virtual QVector<Wire> wires() const { return QVector<Wire>(); }
 			//Whether the terminal has a wire of its own at all, whatever

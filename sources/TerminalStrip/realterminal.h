@@ -99,6 +99,17 @@ class RealTerminal
 			///with the empty ones left out). A terminal with a twin
 			///sleeve carries two wires and gets two entries.
 		QVector<QPair<QString, QStringList>> wires() const;
+			///One wire of this terminal as wires() gives it, with the
+			///side of the strip it leaves by: under the strip when it
+			///hangs on a connection point of the symbol set "outer" in
+			///the element editor, above it otherwise
+		struct SidedWire
+		{
+			QString target;
+			QStringList definition;
+			bool below{false};
+		};
+		QVector<SidedWire> sidedWires() const;
 			///The same for one terminal @p pin of any symbol: the wires
 			///of a pin of a connector drawn as a head with its pins
 		static QVector<QPair<QString, QStringList>> wiresOfPin(Terminal *pin);

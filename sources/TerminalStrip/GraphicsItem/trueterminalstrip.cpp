@@ -245,8 +245,8 @@ namespace TerminalStripDrawer
 		if (!m_real) {
 			return result;
 		}
-		for (const auto &entry : m_real->wires()) {
-			result.append({entry.first, entry.second});
+		for (const auto &entry : m_real->sidedWires()) {
+			result.append({entry.target, entry.definition, entry.below});
 		}
 		return result;
 	}

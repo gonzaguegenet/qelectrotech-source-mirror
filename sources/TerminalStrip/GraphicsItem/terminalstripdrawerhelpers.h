@@ -85,6 +85,8 @@ namespace TerminalStripDrawer
 		{
 			qreal x{0};             ///< x of the middle of the terminal, in the strip coordinates
 			qreal top{0};           ///< y of the top edge of the strip
+			qreal bottom{0};        ///< y of the bottom edge of the strip
+			bool below{false};      ///< drawn under the strip: the wire hangs on an outer connection point
 			QString target;         ///< what the other end of the wire is called ("12K1:A1")
 			QStringList definition; ///< what the wire is made of, type, colour, section
 		};
@@ -102,6 +104,21 @@ namespace TerminalStripDrawer
 			//uses, worked out of the same cells, so the two can never disagree.
 		qreal wiresTop(const QVector<WireCell> &cells,
 					   const TerminalStripLayoutPattern &pattern);
+			//The y of the lowest point the wires drawn under the strip reach
+			//(the ones on an outer connection point), 0 when there is none:
+			//the room the drawing has to reserve under the strip for them
+		qreal wiresBottom(const QVector<WireCell> &cells,
+						  const TerminalStripLayoutPattern &pattern);
+			//How many cables of @p terminal leave the strip on one side
+		int cableCountOnSide(const AbstractTerminalStripInterface &strip,
+							 const AbstractRealTerminalInterface &terminal,
+							 bool below);
+			//The wires of a terminal which leave the strip on one side
+		QVector<AbstractRealTerminalInterface::Wire> wiresOnSide(
+			const QVector<AbstractRealTerminalInterface::Wire> &wires, bool below);
+			//Whether @p terminal has a wire of its own on one side
+		bool hasWireOnSide(const AbstractRealTerminalInterface &terminal,
+						   bool below);
 			//Whether the wires are drawn at all, off by default so that the
 			//projects drawn before it existed look the same
 		bool wiresShown();

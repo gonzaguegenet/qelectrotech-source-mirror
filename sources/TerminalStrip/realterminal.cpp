@@ -781,6 +781,23 @@ namespace {
 QVector<QPair<QString, QStringList>> RealTerminal::wires() const
 {
 	QVector<QPair<QString, QStringList>> result;
+	for (const SidedWire &wire : sidedWires()) {
+		result.append({wire.target, wire.definition});
+	}
+	return result;
+}
+
+/**
+ * @brief RealTerminal::sidedWires
+ * @return the wires of wires(), in the same order, each with the side of
+ * the strip it is drawn on: under the strip when the connection point of
+ * the symbol it hangs on is an outer one (TerminalData::Outer, set in the
+ * element editor), above it otherwise -- so a strip whose symbols say
+ * nothing is drawn as it always was, every wire above.
+ */
+QVector<RealTerminal::SidedWire> RealTerminal::sidedWires() const
+{
+	QVector<SidedWire> result;
 	if (m_spare || m_element.isNull()) {
 		return result;
 	}
@@ -795,6 +812,7 @@ QVector<QPair<QString, QStringList>> RealTerminal::wires() const
 			? conductor->terminal1 : conductor->terminal2;
 		Terminal *far_end = attached == conductor->terminal1
 			? conductor->terminal2 : conductor->terminal1;
+		const bool below = attached->terminalType() == TerminalData::Outer;
 
 			//A wire ending on a junction goes on through it and is named
 			//by the chain it runs in: one stub per way it continues, the
@@ -809,7 +827,7 @@ QVector<QPair<QString, QStringList>> RealTerminal::wires() const
 			const QStringList chain = junctionChainLabels(far_end);
 			if (chain.isEmpty())
 			{
-				result.append({QString(), definitionOf(conductor)});
+				result.append({QString(), definitionOf(conductor), below});
 			}
 			else
 			{
@@ -820,12 +838,12 @@ QVector<QPair<QString, QStringList>> RealTerminal::wires() const
 				const QStringList definition = definitionOf(conductor);
 				for (const QString &connection : chain)
 				{
-					result.append({connection, definition});
+					result.append({connection, definition, below});
 				}
 			}
 			continue;
 		}
-		result.append({endDesignation(far_end), definitionOf(conductor)});
+		result.append({endDesignation(far_end), definitionOf(conductor), below});
 	}
 	return result;
 }

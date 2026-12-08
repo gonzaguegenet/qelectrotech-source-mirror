@@ -680,20 +680,28 @@ struct BridgePoint
 				}
 				const auto wires{real_t->wires()};
 					//One stub by wire: a terminal with a twin sleeve
-					//carries two, spread over the width of its level
+					//carries two, spread over the width of its level --
+					//each side on its own, after the cables of that side
 				const qreal level_x{x_ + w_ * k / levels_};
 				const qreal level_w{w_ / levels_};
-				const auto cables = Helpers::upperCableCount(strip, *real_t);
-				for (auto i = 0 ; i < wires.size() ; ++i)
+				const auto insets = levelInsets(pattern, g_.level);
+				const qreal length_{pattern.m_realistic_length_mm * s_};
+				for (const bool below : {false, true})
 				{
-					Helpers::WireCell cell_;
-					cell_.x = level_x + level_w * (cables + i + 0.5)
-						/ (cables + wires.size());
-					cell_.top = pattern.m_realistic_length_mm * s_
-								* levelInsets(pattern, g_.level).first;
-					cell_.target = wires.at(i).target;
-					cell_.definition = wires.at(i).definition;
-					cells.append(cell_);
+					const auto side = Helpers::wiresOnSide(wires, below);
+					const auto cables = Helpers::cableCountOnSide(strip, *real_t, below);
+					for (auto i = 0 ; i < side.size() ; ++i)
+					{
+						Helpers::WireCell cell_;
+						cell_.x = level_x + level_w * (cables + i + 0.5)
+							/ (cables + side.size());
+						cell_.top = length_ * insets.first;
+						cell_.bottom = length_ * (1 - insets.second);
+						cell_.below = below;
+						cell_.target = side.at(i).target;
+						cell_.definition = side.at(i).definition;
+						cells.append(cell_);
+					}
 				}
 			}
 
@@ -743,6 +751,12 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 		? qMax<qreal>(0, -Helpers::wiresTop(wireCells(*strip, pattern),
 								pattern))
 		: 0};
+		//The wires on an outer connection point are drawn under the
+		//strip: the room they need is reserved there too
+	if (strip) {
+		extra_bottom_ = qMax<qreal>(extra_bottom_,
+			Helpers::wiresBottom(wireCells(*strip, pattern), pattern) - length_);
+	}
 	QRectF rect{0, -extra_top_, width_mm_ * s_,
 				length_ + extra_bottom_ + extra_top_};
 	if (strip && pattern.m_cable_wire_length > 0

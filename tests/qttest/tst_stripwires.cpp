@@ -42,7 +42,9 @@
 #include "qetproject.h"
 #include "utils/qetsettings.h"
 
+#include <QFile>
 #include <QImage>
+#include <QTemporaryDir>
 #include <QPainter>
 #include <QPen>
 
@@ -141,6 +143,9 @@ private slots:
 	void aTwinSleeveGetsAWireForEachOfItsAdern();
 	void allTheTargetsStandAtOneHeight();
 	void theAdapterSaysWhatTheTerminalSays();
+	void aWireLeavesAboveUnlessItsPointIsOuter();
+	void aWireOnAnOuterPointLeavesUnder();
+	void theWiresUnderTheStripGoDown();
 };
 
 void tst_stripwires::initTestCase()
@@ -444,6 +449,133 @@ void tst_stripwires::theAdapterSaysWhatTheTerminalSays()
 	QVERIFY(cable_core);
 	TerminalStripDrawer::TrueRealTerminal adapted_core(cable_core);
 	QVERIFY(!adapted_core.hasWire());
+}
+
+/**
+ * A symbol says nothing about the side of its connection points
+ * (Generic): every wire leaves the strip above it, as it always did.
+ */
+void tst_stripwires::aWireLeavesAboveUnlessItsPointIsOuter()
+{
+	const auto wired = terminalOf(QStringLiteral("4861e268"));
+	QVERIFY(wired);
+	const auto sided = wired->sidedWires();
+	QCOMPARE(sided.size(), wired->wires().size());
+	QVERIFY(!sided.isEmpty());
+	for (const auto &wire : sided) {
+		QVERIFY(!wire.below);
+	}
+	TerminalStripDrawer::TrueRealTerminal adapted(wired);
+	for (const auto &wire : adapted.wires()) {
+		QVERIFY(!wire.below);
+	}
+}
+
+/**
+ * The connection points of the symbol set "outer" in the element editor:
+ * the wire hanging on one of them leaves the strip under it, and says
+ * the same as above about where it lands and what it is made of.
+ */
+void tst_stripwires::aWireOnAnOuterPointLeavesUnder()
+{
+	const auto above = terminalOf(QStringLiteral("4861e268"));
+	QVERIFY(above);
+	const auto wires_above = above->wires();
+
+	QFile file(QFINDTESTDATA("fixtures/every_feature.qet"));
+	QVERIFY(file.open(QIODevice::ReadOnly));
+	QString xml = QString::fromUtf8(file.readAll());
+	const int start = xml.indexOf(QStringLiteral("<element name=\"borne_2.elmt\">"));
+	QVERIFY(start >= 0);
+	const int end = xml.indexOf(QStringLiteral("</element>"), start);
+	QVERIFY(end > start);
+	QString definition = xml.mid(start, end - start);
+	definition.replace(QStringLiteral("type=\"Generic\""),
+					   QStringLiteral("type=\"Outer\""));
+	xml.replace(start, end - start, definition);
+
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString path = dir.filePath(QStringLiteral("outer.qet"));
+	QFile out(path);
+	QVERIFY(out.open(QIODevice::WriteOnly));
+	out.write(xml.toUtf8());
+	out.close();
+
+	delete m_project;
+	m_project = new QETProject(path);
+	QCOMPARE(m_project->state(), QETProject::Ok);
+
+	const auto wired = terminalOf(QStringLiteral("4861e268"));
+	QVERIFY(wired);
+	const auto sided = wired->sidedWires();
+	QCOMPARE(sided.size(), wires_above.size());
+	for (auto i = 0 ; i < sided.size() ; ++i)
+	{
+		QVERIFY(sided.at(i).below);
+		QCOMPARE(sided.at(i).target, wires_above.at(i).first);
+		QCOMPARE(sided.at(i).definition, wires_above.at(i).second);
+	}
+	TerminalStripDrawer::TrueRealTerminal adapted(wired);
+	for (const auto &wire : adapted.wires()) {
+		QVERIFY(wire.below);
+	}
+	QVERIFY(TerminalStripDrawer::Helpers::hasWireOnSide(adapted, true));
+	QVERIFY(!TerminalStripDrawer::Helpers::hasWireOnSide(adapted, false));
+}
+
+/**
+ * A wire under the strip is drawn down from its bottom edge: the ink is
+ * under the strip and none above it, the room reserved under the strip
+ * holds it, and the room reserved above it does not count it.
+ */
+void tst_stripwires::theWiresUnderTheStripGoDown()
+{
+	using TerminalStripDrawer::Helpers::WireCell;
+
+	TerminalStripLayoutPattern pattern;
+	const qreal strip_top{40};
+	const qreal strip_bottom{60};
+	WireCell cell;
+	cell.x = 30;
+	cell.top = strip_top;
+	cell.bottom = strip_bottom;
+	cell.below = true;
+	cell.target = QStringLiteral("K1:A1");
+	cell.definition = {QStringLiteral("H07V-K"), QStringLiteral("BK")};
+
+	QCOMPARE(TerminalStripDrawer::Helpers::wiresTop({cell}, pattern), 0.0);
+	const qreal bottom = TerminalStripDrawer::Helpers::wiresBottom({cell}, pattern);
+	QVERIFY(bottom > strip_bottom + pattern.m_cable_wire_length);
+	QCOMPARE(TerminalStripDrawer::Helpers::wiresBottom({}, pattern), 0.0);
+
+	QImage image(60, int(bottom) + 20, QImage::Format_ARGB32);
+	image.fill(Qt::white);
+	QPainter painter(&image);
+	painter.setPen(QPen(Qt::black, 1));
+	TerminalStripDrawer::Helpers::drawWires(&painter, {cell}, pattern);
+	painter.end();
+
+	int ink_above{0}, ink_under{0}, lowest{0};
+	for (int y = 0 ; y < image.height() ; ++y) {
+		for (int x = 0 ; x < image.width() ; ++x) {
+			if (qGray(image.pixel(x, y)) < 200) {
+				if (y < strip_top) {
+					++ink_above;
+				} else if (y >= strip_bottom) {
+					++ink_under;
+					lowest = y;
+				}
+			}
+		}
+	}
+	QCOMPARE(ink_above, 0);
+	QVERIFY(ink_under > 0);
+	QVERIFY2(lowest <= int(bottom) + 1,
+			 qPrintable(QStringLiteral("ink at %1, room down to %2")
+						.arg(lowest).arg(bottom)));
+		//The stroke leaves from the bottom edge of the strip
+	QVERIFY(qGray(image.pixel(30, int(strip_bottom) + 2)) < 200);
 }
 
 QET_APP_TEST_MAIN(tst_stripwires)
